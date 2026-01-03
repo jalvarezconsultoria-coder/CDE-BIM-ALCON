@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CDE-BIM | Dashboard</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="dashboard-page">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="4" y="4" width="40" height="40" rx="8" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-width="2"/>
+                    <path d="M14 34V14h8c4.4 0 7 2.6 7 6 0 2.4-1.2 4.2-3 5.2 2.4.8 4 3 4 5.8 0 4-3 7-7.5 7H14zm4-12h3.5c2 0 3.5-1.2 3.5-3s-1.5-3-3.5-3H18v6zm0 9h4c2.2 0 4-1.4 4-3.5S24.2 24 22 24h-4v7z" fill="currentColor"/>
+                </svg>
+                <span>CDE-BIM</span>
+            </div>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <div class="nav-section">
+                <span class="nav-section-title">General</span>
+                <a href="#" class="nav-item active" data-section="overview">
+                    <span class="nav-icon">📊</span>
+                    <span>Resumen</span>
+                </a>
+                <a href="#" class="nav-item" data-section="projects">
+                    <span class="nav-icon">📁</span>
+                    <span>Proyectos</span>
+                </a>
+                <a href="#" class="nav-item" data-section="documents">
+                    <span class="nav-icon">📄</span>
+                    <span>Documentos</span>
+                </a>
+            </div>
+            
+            <div class="nav-section">
+                <span class="nav-section-title">Flujo de trabajo</span>
+                <a href="#" class="nav-item" data-section="upload">
+                    <span class="nav-icon">⬆️</span>
+                    <span>Subir Archivo</span>
+                </a>
+                <a href="#" class="nav-item" data-section="reviews" id="nav-reviews">
+                    <span class="nav-icon">✓</span>
+                    <span>Revisiones</span>
+                    <span class="badge" id="pending-badge" style="display: none;">0</span>
+                </a>
+            </div>
+            
+            <div class="nav-section" id="admin-section" style="display: none;">
+                <span class="nav-section-title">Administración</span>
+                <a href="#" class="nav-item" data-section="users">
+                    <span class="nav-icon">👥</span>
+                    <span>Usuarios</span>
+                </a>
+                <a href="#" class="nav-item" data-section="settings">
+                    <span class="nav-icon">⚙️</span>
+                    <span>Configuración</span>
+                </a>
+            </div>
+        </nav>
+        
+        <div class="sidebar-footer">
+            <div class="user-info" id="user-info">
+                <div class="user-avatar">👤</div>
+                <div class="user-details">
+                    <span class="user-name" id="user-name">Cargando...</span>
+                    <span class="user-role" id="user-role">-</span>
+                </div>
+            </div>
+            <button class="btn-logout" id="btn-logout" title="Cerrar sesión">
+                🚪
+            </button>
+        </div>
+    </aside>
+    
+    <!-- Main Content -->
+    <main class="main-content">
+        <header class="main-header">
+            <button class="btn-menu" id="btn-menu">☰</button>
+            <h1 class="page-title" id="page-title">Resumen</h1>
+            <div class="header-actions">
+                <button class="btn btn-primary" id="btn-quick-upload">
+                    <span>+ Subir Archivo</span>
+                </button>
+            </div>
+        </header>
+        
+        <div class="content-wrapper">
+            <!-- Sección: Resumen -->
+            <section class="content-section" id="section-overview">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">📁</div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="stat-projects">0</span>
+                            <span class="stat-label">Proyectos</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📄</div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="stat-documents">0</span>
+                            <span class="stat-label">Documentos</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🔄</div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="stat-pending">0</span>
+                            <span class="stat-label">Pendientes</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">✅</div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="stat-published">0</span>
+                            <span class="stat-label">Publicados</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="recent-section">
+                    <h3>Actividad Reciente</h3>
+                    <div class="activity-list" id="activity-list">
+                        <p class="empty-state">No hay actividad reciente</p>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Sección: Proyectos -->
+            <section class="content-section hidden" id="section-projects">
+                <div class="section-header">
+                    <h2>Proyectos</h2>
+                    <button class="btn btn-primary" id="btn-new-project">+ Nuevo Proyecto</button>
+                </div>
+                
+                <div class="projects-grid" id="projects-grid">
+                    <p class="empty-state">No hay proyectos creados</p>
+                </div>
+                
+                <!-- Modal Nuevo Proyecto -->
+                <div class="modal" id="modal-new-project">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h3>Nuevo Proyecto</h3>
+                            <button class="modal-close" data-modal="modal-new-project">×</button>
+                        </div>
+                        <form id="form-new-project">
+                            <div class="form-group">
+                                <label for="project-cui">Código CUI (Invierte.pe)</label>
+                                <input type="text" id="project-cui" name="cui" required placeholder="Ej: 2316174">
+                                <small>Código Único de Inversión del banco de inversiones</small>
+                            </div>
+                            <div class="form-group">
+                                <label for="project-name">Nombre del Proyecto</label>
+                                <input type="text" id="project-name" name="name" required placeholder="Ej: Sistema de Agua Potable Cayarani">
+                            </div>
+                            <div class="form-group">
+                                <label for="project-description">Descripción (opcional)</label>
+                                <textarea id="project-description" name="description" rows="3" placeholder="Descripción del proyecto..."></textarea>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-modal="modal-new-project">Cancelar</button>
+                                <button type="submit" class="btn btn-primary">Crear Proyecto</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Sección: Documentos -->
+            <section class="content-section hidden" id="section-documents">
+                <div class="section-header">
+                    <h2>Documentos</h2>
+                    <div class="filters">
+                        <select id="filter-project" class="filter-select">
+                            <option value="">Todos los proyectos</option>
+                        </select>
+                        <select id="filter-folder" class="filter-select">
+                            <option value="">Todas las carpetas</option>
+                            <option value="0. DATOS PREVIOS">0. DATOS PREVIOS</option>
+                            <option value="1. WIP">1. WIP</option>
+                            <option value="2. COMPARTIDO">2. COMPARTIDO</option>
+                            <option value="3. PUBLICADO">3. PUBLICADO</option>
+                            <option value="4. ARCHIVADO">4. ARCHIVADO</option>
+                            <option value="5. RECURSOS">5. RECURSOS</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="documents-table-wrapper">
+                    <table class="documents-table">
+                        <thead>
+                            <tr>
+                                <th>Archivo</th>
+                                <th>Proyecto</th>
+                                <th>Carpeta</th>
+                                <th>Estado</th>
+                                <th>Subido por</th>
+                                <th>Fecha</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="documents-tbody">
+                            <tr>
+                                <td colspan="7" class="empty-state">No hay documentos</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            
+            <!-- Sección: Subir Archivo -->
+            <section class="content-section hidden" id="section-upload">
+                <div class="upload-container">
+                    <h2>Subir Archivo</h2>
+                    <p class="section-description">El nombre del archivo debe seguir la nomenclatura ISO 19650</p>
+                    
+                    <form id="form-upload" class="upload-form">
+                        <div class="form-group">
+                            <label for="upload-project">Proyecto</label>
+                            <select id="upload-project" name="project_id" required>
+                                <option value="">Seleccionar proyecto...</option>
+                            </select>
+                        </div>
+                        
+                        <div class="upload-zone" id="upload-zone">
+                            <div class="upload-zone-content">
+                                <span class="upload-icon">📁</span>
+                                <p>Arrastra tu archivo aquí o <span class="upload-link">selecciona</span></p>
+                                <small>Formato: PROYECTO-CREADOR-VOLUMEN-NIVEL-TIPO-DISCIPLINA-NUM-DESC-ESTADO-REV.ext</small>
+                            </div>
+                            <input type="file" id="upload-file" name="file" hidden>
+                        </div>
+                        
+                        <div class="file-preview hidden" id="file-preview">
+                            <div class="file-info">
+                                <span class="file-icon">📄</span>
+                                <div class="file-details">
+                                    <span class="file-name" id="preview-filename">-</span>
+                                    <span class="file-size" id="preview-filesize">-</span>
+                                </div>
+                                <button type="button" class="btn-remove" id="btn-remove-file">×</button>
+                            </div>
+                            
+                            <div class="validation-result" id="validation-result">
+                                <div class="validation-status" id="validation-status">
+                                    Validando nomenclatura...
+                                </div>
+                                <div class="validation-details hidden" id="validation-details">
+                                    <table class="nomenclature-table">
+                                        <tbody id="nomenclature-fields"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary btn-block" id="btn-upload" disabled>
+                                Subir Archivo
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+            
+            <!-- Sección: Revisiones -->
+            <section class="content-section hidden" id="section-reviews">
+                <div class="section-header">
+                    <h2>Solicitudes de Revisión</h2>
+                </div>
+                
+                <div class="reviews-list" id="reviews-list">
+                    <p class="empty-state">No hay solicitudes pendientes</p>
+                </div>
+            </section>
+            
+            <!-- Sección: Usuarios -->
+            <section class="content-section hidden" id="section-users">
+                <div class="section-header">
+                    <h2>Usuarios</h2>
+                    <button class="btn btn-primary" id="btn-new-user">+ Nuevo Usuario</button>
+                </div>
+                
+                <div class="users-table-wrapper">
+                    <table class="users-table">
+                        <thead>
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Email</th>
+                                <th>Usuario</th>
+                                <th>Rol</th>
+                                <th>Estado</th>
+                                <th>Creado</th>
+                            </tr>
+                        </thead>
+                        <tbody id="users-tbody">
+                            <tr>
+                                <td colspan="6" class="empty-state">No hay usuarios</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Modal Nuevo Usuario -->
+                <div class="modal" id="modal-new-user">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h3>Nuevo Usuario</h3>
+                            <button class="modal-close" data-modal="modal-new-user">×</button>
+                        </div>
+                        <form id="form-new-user">
+                            <div class="form-group">
+                                <label for="user-fullname">Nombre Completo</label>
+                                <input type="text" id="user-fullname" name="full_name" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="user-email">Email</label>
+                                <input type="email" id="user-email" name="email" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="user-username">Nombre de Usuario</label>
+                                <input type="text" id="user-username" name="username" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="user-password">Contraseña</label>
+                                <input type="password" id="user-password" name="password" required minlength="6">
+                            </div>
+                            <div class="form-group">
+                                <label for="user-role">Rol</label>
+                                <select id="user-role" name="role" required>
+                                    <option value="modelador">Modelador</option>
+                                    <option value="coordinador">Coordinador</option>
+                                </select>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-modal="modal-new-user">Cancelar</button>
+                                <button type="submit" class="btn btn-primary">Crear Usuario</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Sección: Configuración -->
+            <section class="content-section hidden" id="section-settings">
+                <h2>Configuración</h2>
+                <p class="section-description">Configuración del sistema CDE-BIM</p>
+                
+                <div class="settings-card">
+                    <h3>Estado de Conexión</h3>
+                    <div class="connection-status" id="connection-status">
+                        Verificando...
+                    </div>
+                </div>
+                
+                <div class="settings-card">
+                    <h3>Nomenclatura</h3>
+                    <p>Formato de nomenclatura ISO 19650 configurado:</p>
+                    <code class="nomenclature-format">
+                        PROYECTO-CREADOR-VOLUMEN-NIVEL-TIPO-DISCIPLINA-NUMERO-DESCRIPCION-ESTADO-REVISION.extension
+                    </code>
+                </div>
+            </section>
+        </div>
+    </main>
+    
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toast-container"></div>
+    
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/dashboard.js"></script>
+</body>
+</html>
